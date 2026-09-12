@@ -6,7 +6,9 @@ import javax.inject.Inject;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.api.WorldType;
+import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.config.ConfigManager;
@@ -43,6 +45,8 @@ public class ProtectItemNotifyPlugin extends Plugin
 
 	@Override
 	protected void startUp() {
+		protectItemOn = true;
+		showIcon = false;
 		overlayManager.add(protectItemNotifyOverlay);
 	}
 
@@ -52,8 +56,20 @@ public class ProtectItemNotifyPlugin extends Plugin
 	}
 
 	@SuppressWarnings("unused")
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event) {
+		if (event.getGameState() != GameState.LOGGED_IN) {
+			protectItemOn = true;
+			showIcon = false;
+		}
+	}
+
+	@SuppressWarnings("unused")
     @Subscribe
 	public void onGameTick(GameTick event) {
+		if (client.getGameState() != GameState.LOGGED_IN) {
+			return;
+		}
 		this.protectItemOn = client.getVarbitValue(VarbitID.PRAYER_PROTECTITEM) == 1
 				|| client.getVarbitValue(VarbitID.PRAYER_PROTECT_ITEM_R) == 1;
 		this.showIcon = showIcon();
